@@ -1,5 +1,10 @@
+# fly.toml app configuration file generated for tic-tac-toe-backend-y5nbha on 2026-12-09T13:11:01Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
 app = "tic-tac-toe-backend-y5nbha"
-primary_region = "fra"
+primary_region = 'fra'
 
 [build]
   dockerfile = "Dockerfile"
@@ -10,27 +15,17 @@ primary_region = "fra"
   CLIENT_ORIGIN = "https://ticify.netlify.app"
 
 [http_service]
-  internal_port = 3000
+  internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = true
   auto_start_machines = true
   min_machines_running = 0
 
   # Use "connections" (not "requests") so Fly Proxy tracks active Socket.IO WebSockets
-  [http_service.concurrency]
-    type = "connections"
-    soft_limit = 200
-    hard_limit = 250
+  checks = [{ grace_period = '10s', interval = '30s', method = 'GET', path = '/health', timeout = '5s' }]
+  concurrency = { hard_limit = 250, soft_limit = 200, type = 'connections' }
 
-  [[http_service.checks]]
-    grace_period = "10s"
-    interval = "30s"
-    method = "GET"
-    timeout = "5s"
-    path = "/health"
-
-# NOTE: Because game rooms live in memory (Map), keep only 1 Machine in the Fly.io dashboard.
 [[vm]]
-  memory = "256mb"
-  cpu_kind = "shared"
+  memory = '256mb'
+  cpu_kind = 'shared'
   cpus = 1
